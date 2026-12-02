@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="kadai/kadai.vcxproj" />
+  <Project Path="kadai/kadai.vcxproj" Id="409669f8-ba37-4c0b-8122-7c2e36f484ab" />
 </Solution>

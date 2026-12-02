@@ -1,19 +1,5 @@
-﻿  kadai.cpp
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(22,5): error C2065: 'wc': 定義されていない識別子です。
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(23,5): error C2065: 'wc': 定義されていない識別子です。
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(24,5): error C2065: 'wc': 定義されていない識別子です。
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(25,5): error C2065: 'wc': 定義されていない識別子です。
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(28,21): error C2065: 'wc': 定義されていない識別子です。
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(52,25): error C2065: 'msg': 定義されていない識別子です。
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(54,27): error C2065: 'msg': 定義されていない識別子です。
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(55,27): error C2065: 'msg': 定義されていない識別子です。
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(63,5): error C2377: 'UINT': 再定義されています。typedef は他のどのシンボルでもオーバーロードできません
-      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\shared\minwindef.h(177,29):
-      'UINT' の宣言を確認してください
+﻿  Main.cpp
+C:\Users\yk275\OneDrive\ドキュメント\GitHub\-\kadai\Game.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
+  (ソース ファイル 'Main.cpp' をコンパイルしています)
   
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(63,10): error C2146: 構文エラー: ';' が、識別子 'msg' の前に必要です。
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(63,13): error C2059: 構文エラー: ','
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(66,1): error C2059: 構文エラー: ')'
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(67,1): error C2143: 構文エラー: ';' が '{' の前にありません。
-C:\Users\yk275\source\repos\kadai\kadai\kadai.cpp(67,1): error C2447: '{': 対応する関数ヘッダーがありません (旧形式の仮引数リスト?)
+  kadai.vcxproj -> C:\Users\yk275\OneDrive\ドキュメント\GitHub\-\x64\Debug\kadai.exe
