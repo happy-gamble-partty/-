@@ -1,5 +1,15 @@
-﻿  Main.cpp
+﻿  Game.cpp
 C:\Users\yk275\OneDrive\ドキュメント\GitHub\-\kadai\Game.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
-  (ソース ファイル 'Main.cpp' をコンパイルしています)
+  (ソース ファイル 'Game.cpp' をコンパイルしています)
   
-  kadai.vcxproj -> C:\Users\yk275\OneDrive\ドキュメント\GitHub\-\x64\Debug\kadai.exe
+C:\Users\yk275\OneDrive\ドキュメント\GitHub\-\kadai\Sound.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
+  (ソース ファイル 'Game.cpp' をコンパイルしています)
+  
+  Sound.cpp
+C:\Users\yk275\OneDrive\ドキュメント\GitHub\-\kadai\Sound.cpp(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
+C:\Users\yk275\OneDrive\ドキュメント\GitHub\-\kadai\Sound.h(1,1): warning C4819: ファイルは、現在のコード ページ (932) で表示できない文字を含んでいます。データの損失を防ぐために、ファイルを Unicode 形式で保存してください。
+  (ソース ファイル 'Sound.cpp' をコンパイルしています)
+  
+  コードを生成中...
+Game.obj : error LNK2019: 未解決の外部シンボル "private: void __cdecl Game::OnKeyDown(unsigned __int64)" (?OnKeyDown@Game@@AEAAX_K@Z) が関数 "private: __int64 __cdecl Game::HandleMessage(struct HWND__ *,unsigned int,unsigned __int64,__int64)" (?HandleMessage@Game@@AEAA_JPEAUHWND__@@I_K_J@Z) で参照されました
+C:\Users\yk275\OneDrive\ドキュメント\GitHub\-\x64\Debug\kadai.exe : fatal error LNK1120: 1 件の未解決の外部参照

@@ -1,41 +1,53 @@
-
 #include "Game.h"
+#include <windowsx.h>
+#include <stdio.h>
 
-//デストラクタ
+
+
+// 画像やボタンの座標
+namespace
+{
+    constexpr RECT TITLE_IMAGE =     { 240, 50, 560, 300  };
+    constexpr RECT MONSTER_IMAGE =   { 240, 85, 560, 405  };
+    constexpr RECT NEW_BUTTON =      { 300, 320, 500, 365 };
+    constexpr RECT CONTINUE_BUTTON = { 300, 380, 500, 425 };
+    constexpr RECT EXIT_BUTTON =     { 300, 440, 500, 485 };
+    constexpr RECT TITLE_BUTTON =    { 300, 500, 500, 545 };
+}
+
+// デストラクタ
 Game::~Game()
 {
-    //ウィンドウが残っている場合は破棄する
     if (hwnd != nullptr)
     {
         DestroyWindow(hwnd);
     }
 }
 
-//ゲームの初期化
+// ゲーム初期化
 bool Game::Initialize(HINSTANCE hInstance, int nCmdShow)
 {
-    //ウィンドウクラスの設定
     WNDCLASSW wc = {};
 
     wc.lpfnWndProc = Game::WndProc;
     wc.hInstance = hInstance;
     wc.lpszClassName = L"MonsterFactoryWindow";
-    wc.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
+    wc.hCursor = LoadCursorW(
+        nullptr,
+        MAKEINTRESOURCEW(32512)
+    );
     wc.hbrBackground = GetSysColorBrush(COLOR_WINDOW);
 
-    //ウィンドウクラスを登録する
     if (!RegisterClassW(&wc))
     {
         return false;
     }
 
-    //サイズ変更できないウィンドウにする
     DWORD style = WS_OVERLAPPED
         | WS_CAPTION
         | WS_SYSMENU
         | WS_MINIMIZEBOX;
 
-    //描画領域が800×600になるように調整する
     RECT rect = {
         0,
         0,
@@ -48,7 +60,6 @@ bool Game::Initialize(HINSTANCE hInstance, int nCmdShow)
         return false;
     }
 
-    //ウィンドウの作成
     hwnd = CreateWindowExW(
         0,
         wc.lpszClassName,
@@ -64,20 +75,28 @@ bool Game::Initialize(HINSTANCE hInstance, int nCmdShow)
         this
     );
 
-    //ウィンドウの生成に失敗した場合
     if (hwnd == nullptr)
     {
         return false;
     }
 
-    //ウィンドウの表示
+    // セーブデータによって初期画面を変更
+    if (HasSaveData())
+    {
+        ChangeScene(Scene::Title);
+    }
+    else
+    {
+        ChangeScene(Scene::Egg);
+    }
+
     ShowWindow(hwnd, nCmdShow);
     UpdateWindow(hwnd);
 
     return true;
 }
 
-//メッセージループ
+// メッセージループ
 int Game::Run()
 {
     MSG msg = {};
@@ -89,7 +108,6 @@ int Game::Run()
         DispatchMessageW(&msg);
     }
 
-    //メッセージの取得に失敗した場合
     if (result == -1)
     {
         MessageBoxW(
@@ -105,7 +123,7 @@ int Game::Run()
     return static_cast<int>(msg.wParam);
 }
 
-//Windowsからのメッセージを受け取る
+// ウィンドウメッセージの受付
 LRESULT CALLBACK Game::WndProc(
     HWND window,
     UINT msg,
@@ -115,14 +133,11 @@ LRESULT CALLBACK Game::WndProc(
 {
     Game* game = nullptr;
 
-    //ウィンドウ作成時
     if (msg == WM_NCCREATE)
     {
-        //ウィンドウ作成時の情報を取得
         CREATESTRUCTW* cs =
             reinterpret_cast<CREATESTRUCTW*>(lParam);
 
-        //CreateWindowExWで渡したthisを取得
         game = static_cast<Game*>(cs->lpCreateParams);
 
         if (game == nullptr)
@@ -130,7 +145,6 @@ LRESULT CALLBACK Game::WndProc(
             return FALSE;
         }
 
-        //ウィンドウにGameオブジェクトを登録
         SetLastError(ERROR_SUCCESS);
 
         if (SetWindowLongPtrW(
@@ -146,20 +160,17 @@ LRESULT CALLBACK Game::WndProc(
     }
     else
     {
-        //登録されているGameオブジェクトを取得
         game = reinterpret_cast<Game*>(
             GetWindowLongPtrW(window, GWLP_USERDATA)
             );
     }
 
-    //Gameオブジェクトが存在する場合
     if (game != nullptr)
     {
         LRESULT result = game->HandleMessage(
             window, msg, wParam, lParam
         );
 
-        //ウィンドウが完全に破棄されるとき
         if (msg == WM_NCDESTROY)
         {
             SetWindowLongPtrW(window, GWLP_USERDATA, 0);
@@ -172,7 +183,7 @@ LRESULT CALLBACK Game::WndProc(
     return DefWindowProcW(window, msg, wParam, lParam);
 }
 
-//実際のメッセージ処理
+// メッセージ処理
 LRESULT Game::HandleMessage(
     HWND window,
     UINT msg,
@@ -182,24 +193,27 @@ LRESULT Game::HandleMessage(
 {
     switch (msg)
     {
-        // 描画処理
     case WM_PAINT:
     {
-        PAINTSTRUCT ps;
+        PAINTSTRUCT ps = {};
         HDC hdc = BeginPaint(window, &ps);
 
         Draw(hdc);
 
         EndPaint(window, &ps);
-
         return 0;
     }
 
-    //ウィンドウ破棄
+    case WM_KEYDOWN:
+    {
+        OnKeyDown(wParam);
+        return 0;
+    }
+
     case WM_DESTROY:
     {
+        sound.Stop();
         PostQuitMessage(0);
-
         return 0;
     }
     }
@@ -207,10 +221,95 @@ LRESULT Game::HandleMessage(
     return DefWindowProcW(window, msg, wParam, lParam);
 }
 
-//ゲーム画面の描画
+// 画面切り替え
+void Game::ChangeScene(Scene nextScene)
+{
+    // 同じ画面なら何もしない
+    if (currentScene == nextScene)
+    {
+        return;
+    }
+
+    currentScene = nextScene;
+    bool played = true;
+
+    // 画面に対応する音楽を再生
+    switch (currentScene)
+    {
+    case Scene::Title:
+        played = sound.Play(
+            L"Assets/BGM/title.wav", true
+        );
+        break;
+
+    case Scene::Egg:
+        played = sound.Play(
+            L"Assets/BGM/egg.wav", true
+        );
+        break;
+
+    case Scene::Training:
+        played = sound.Play(
+            L"Assets/BGM/training.wav", true
+        );
+        break;
+
+    case Scene::GameOver:
+        played = sound.Play(
+            L"Assets/BGM/gameover.wav", false
+        );
+        break;
+
+    default:
+        sound.Stop();
+        break;
+    }
+
+    // 音楽の再生に失敗した場合
+    if (!played)
+    {
+        OutputDebugStringW(L"BGM playback failed.\n");
+    }
+
+    // 画面の再描画を要求
+    InvalidateRect(hwnd, nullptr, TRUE);
+}
+
+// セーブデータの存在確認
+bool Game::HasSaveData() const
+{
+    DWORD attributes = GetFileAttributesW(L"save.dat");
+
+    return attributes != INVALID_FILE_ATTRIBUTES
+        && (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0;
+}
+
+// ゲーム画面の描画
 void Game::Draw(HDC hdc)
 {
-    const wchar_t* text = L"Monster Factory";
+    const wchar_t* text = L"";
+
+    switch (currentScene)
+    {
+    case Scene::Title:
+        text = L"Title Scene";
+        break;
+
+    case Scene::Egg:
+        text = L"Egg Scene";
+        break;
+
+    case Scene::Training:
+        text = L"Training Scene";
+        break;
+
+    case Scene::GameOver:
+        text = L"Game Over Scene";
+        break;
+
+    default:
+        break;
+    }
 
     TextOutW(
         hdc,
@@ -219,4 +318,36 @@ void Game::Draw(HDC hdc)
         text,
         lstrlenW(text)
     );
+}
+
+// BMP画像の読み込み
+HBITMAP Game::LoadBmp(const wchar_t* filePath)
+{
+    HBITMAP bitmap = static_cast<HBITMAP>(
+        LoadImageW(
+            nullptr,
+            filePath,
+            IMAGE_BITMAP,
+            0,
+            0,
+            LR_LOADFROMFILE | LR_CREATEDIBSECTION
+        )
+        );
+
+    if (bitmap == nullptr)
+    {
+        OutputDebugStringW(L"BMP load failed: ");
+        OutputDebugStringW(filePath);
+        OutputDebugStringW(L"\n");
+    }
+
+    return bitmap;
+}
+// ゲームで使用する画像の読み込み
+void Game::LoadImages()
+{
+    titleBmp = LoadBmp(L"Assets/Images/title.bmp");
+    eggBmp = LoadBmp(L"Assets/Images/egg.bmp");
+    babyBmp = LoadBmp(L"Assets/Images/baby.bmp");
+    gameOverBmp = LoadBmp(L"Assets/Images/gameover.bmp");
 }
