@@ -1,107 +1,151 @@
-
 #pragma once
-
-#include <windows.h>
+#include <Windows.h>
+#include "Global.h"
 #include "Sound.h"
 
-// ã‚²ãƒ¼ãƒ ç”»é¢ã®ç¨®é¡
-enum class Scene
-{
-    None,
-    Title,
-    Egg,
-    Training,
-    GameOver
-};
+#pragma comment( lib, "msimg32.lib" )
 
+//ƒQ[ƒ€ƒNƒ‰ƒX.
 class Game
 {
 public:
-    Game() = default;
-    ~Game();
+    //---------------------------------------
+    // ’è”éŒ¾.
+    //---------------------------------------
+    static const int HP_MAX = 100;
+    static const int HUNGER_MAX = 100;
+    static const int HATCH_MAX = 20;
+    static const int GROWTH_MAX = 100;
+    static const int TRAINING_TIME = 10000;
+    static const int TRAINING_MAX = 30;
+    static const int TRAINING_RATE = 2;
+    static const int BGM_MAX = 4;
+    static const int SE_MAX = 4;
 
+    //---------------------------------------
+    // —ñ‹“Œ^éŒ¾.
+    //---------------------------------------
+    enum enScene
+    {
+        Title,
+        Egg,
+        GameMain,
+        GameOver,
+        Train,
+        Result,
+        GameClear,
+    };
+
+    enum enStage
+    {
+        StageEgg = 0,
+        Baby,
+        Adult,
+    };
+
+    enum enBGM
+    {
+        BGM_TITLE,
+        BGM_GAME_MAIN,
+        BGM_GAME_OVER,
+        BGM_GAME_CLEAR,
+    };
+
+    enum enSE
+    {
+        SE_HATCH,
+        SE_HEAL,
+        SE_FOOD,
+        SE_CLICK,
+    };
+
+public:
+    Game();
+    ~Game();
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;
 
-    bool Initialize(HINSTANCE hInstance, int nCmdShow);
-    int Run();
-
-private:
-    HWND hwnd = nullptr;
-
-    static constexpr int SCREEN_WIDTH = 800;
-    static constexpr int SCREEN_HEIGHT = 600;
-
-    // ç¾åœ¨ã®ç”»é¢
-    Scene currentScene = Scene::None;
-
-    // éŸ³æ¥½ç®¡ç†
-    Sound sound;
-
-    // BMPç”»åƒ
-    HBITMAP titleBmp = nullptr;
-    HBITMAP eggBmp = nullptr;
-    HBITMAP babyBmp = nullptr;
-    HBITMAP gameOverBmp = nullptr;
-
-    // å­µåŒ–ã«å¿…è¦ãªã‚¯ãƒªãƒƒã‚¯å›æ•°
-    static constexpr int HATCH_CLICKS = 20;
-
-    // ç¾åœ¨ã®ã‚¯ãƒªãƒƒã‚¯å›æ•°
-    int eggClickCount = 0;
-
-    // ç”»åƒç®¡ç†
-    HBITMAP LoadBmp(const wchar_t* filePath);
-    void LoadImages();
-    void ReleaseImages();
-
-    // BMPæç”»
-    bool DrawBmp(
-        HDC hdc,
-        HBITMAP bitmap,
-        const RECT& rect
-    );
-
-    // UIæç”»
-    void DrawButton(
-        HDC hdc,
-        RECT rect,
-        const wchar_t* text
-    );
-
-    void DrawLabel(
-        HDC hdc,
-        RECT rect,
-        const wchar_t* text
-    );
-
-    // ã‚¯ãƒªãƒƒã‚¯å‡¦ç†
+    bool Create(HWND hWnd);
+    void Destroy();
+    void InitializeGame();
+    void Update();
+    void Draw();
     void OnClick(int x, int y);
 
-    // å½“ãŸã‚Šåˆ¤å®š
-    bool IsHit(const RECT& rect, int x, int y) const;
+    HDC GetScreenDC() const
+    {
+        return m_hScreenDC;
+    }
 
-    // ç”»é¢ç®¡ç†
-    void ChangeScene(Scene nextScene);
+    bool IsTitle() const
+    {
+        return m_Scene == enScene::Title;
+    }
+
+private:
+    void ChangeScene(enScene scene);
+    void Training();
+    void FinishTraining();
+    void Rest();
+    void Feed();
+    void CheckGameOver();
     bool HasSaveData() const;
+    bool Save();
+    bool Load();
+    void SaveAndTitle();
 
-    // æç”»å‡¦ç†
-    void Draw(HDC hdc);
+    void DrawBmp(HBITMAP hBmp, RECT rect,
+        bool transparent = false);
 
-    // ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰å…¥åŠ›
-    void OnKeyDown(WPARAM key);
+    void DrawLabel(RECT rect, const char* text);
+    void DrawButton(RECT rect, const char* text);
 
-    static LRESULT CALLBACK WndProc(
-        HWND window,
-        UINT msg,
-        WPARAM wParam,
-        LPARAM lParam
-    );
+    void DrawBar(RECT rect, int value,
+        int maxValue, COLORREF color);
 
-    LRESULT HandleMessage(
-        HWND window,
-        UINT msg,
-        WPARAM wParam,
-        LPARAM lParam
-    );
+private:
+    HWND       m_hWnd;
+    HDC        m_hScreenDC;
+    HDC        m_hMemDC;
+    HFONT      m_hFont;
+    HBITMAP    m_hScreenBmp;
+    HGDIOBJ    m_hOldScreenBmp;
+
+    //‰æ‘œ.
+    HBITMAP    m_hTitle;
+    HBITMAP    m_hEgg;
+    HBITMAP    m_hBaby;
+    HBITMAP    m_hAdult;
+    HBITMAP    m_hGameOver;
+    HBITMAP    m_hBackground;
+    HBITMAP    m_hMinigame;
+
+    //ƒQ[ƒ€î•ñ.
+    enScene    m_Scene;
+    enStage    m_Stage;
+    int        m_HP;
+    int        m_Hunger;
+    int        m_Growth;
+    int        m_EggCnt;
+
+    //ƒgƒŒ[ƒjƒ“ƒO.
+    int        m_TrainingCnt;
+    int        m_TrainingTimes;
+    int        m_TrainingGain;
+    ULONGLONG  m_TrainingTime;
+
+    //ŠÔŠÇ—.
+    ULONGLONG  m_HungerTime;
+    ULONGLONG  m_BGMTime;
+
+    //ƒTƒEƒ“ƒh.
+    CSound     m_BGM[BGM_MAX];
+    int        m_BGMNo;
+    CSound     m_SE[SE_MAX];
 };
+
+//‰æ‘œ‚Ì“Ç‚İ‚İ.
+bool LoadBmp(HBITMAP* phBmp, const char* fileName);
+
+//ƒNƒŠƒbƒN‚Ì“–‚½‚è”»’è.
+bool IsHit(const RECT& rect, int x, int y);

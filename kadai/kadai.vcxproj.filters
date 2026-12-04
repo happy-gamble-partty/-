@@ -19,16 +19,19 @@
     <Filter Include="ソース ファイル\Sound">
       <UniqueIdentifier>{19db4a21-069c-4917-908f-19632ecbb410}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\Main">
+      <UniqueIdentifier>{726d9b73-0343-4e86-8ec7-d56d4e7232a6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Main.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="Game.cpp">
       <Filter>ソース ファイル\Game</Filter>
     </ClCompile>
     <ClCompile Include="Sound.cpp">
       <Filter>ソース ファイル\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Main.cpp">
+      <Filter>ソース ファイル\Main</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -37,6 +40,12 @@
     </ClInclude>
     <ClInclude Include="Sound.h">
       <Filter>ソース ファイル\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Global.h">
+      <Filter>ソース ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Main.h">
+      <Filter>ソース ファイル\Main</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

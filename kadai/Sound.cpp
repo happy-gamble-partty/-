@@ -1,37 +1,122 @@
 #include "Sound.h"
-#include <windows.h>
-#include <mmsystem.h>
-#pragma comment(lib, "winmm.lib")
+#include <stdio.h>
+#include <string.h>
 
-
-
-//ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
-Sound::~Sound()
+//ƒRƒ“ƒXƒgƒ‰ƒNƒ^.
+CSound::CSound()
+    : m_hWnd(nullptr)
+    , m_sAlias()
+    , m_bOpened(false)
 {
-    Stop();
 }
 
-//éŸ³æ¥½å†ç”Ÿ
-bool Sound::Play(const wchar_t* filePath, bool loop)
+//ƒfƒXƒgƒ‰ƒNƒ^.
+CSound::~CSound()
 {
-    //ç¾åœ¨ã®éŸ³æ¥½ã‚’åœæ­¢
-    Stop();
+    Close();
+}
 
-    DWORD flags = SND_FILENAME
-        | SND_ASYNC
-        | SND_NODEFAULT;
+//‰¹ƒtƒ@ƒCƒ‹‚ğŠJ‚­.
+bool CSound::Open(const char* sFileName, const char* sAlias, HWND hWnd)
+{
+    if (Close() == false) return false;
+    if (sFileName == nullptr || sAlias == nullptr) return false;
+    if (strlen(sAlias) >= sizeof(m_sAlias)) return false;
+    m_hWnd = hWnd;
+    strcpy_s(m_sAlias, sizeof(m_sAlias), sAlias);
 
-    //ãƒ«ãƒ¼ãƒ—å†ç”Ÿã™ã‚‹å ´åˆ
-    if (loop)
-    {
-        flags |= SND_LOOP;
+    char cmd[512] = "";
+    if (sprintf_s(cmd, "open \"%s\" alias %s", sFileName, m_sAlias) < 0)
+        return false;
+
+    MCIERROR err = mciSendStringA(cmd, nullptr, 0, m_hWnd);
+    if (err != 0) {
+        char msg[256] = "";
+        mciGetErrorStringA(err, msg, sizeof(msg));
+        OutputDebugStringA(sFileName);
+        OutputDebugStringA(": ");
+        OutputDebugStringA(msg);
+        OutputDebugStringA("\n");
+        return false;
     }
-
-    return PlaySoundW(filePath, nullptr, flags) != FALSE;
+    m_bOpened = true;
+    return true;
 }
 
-//éŸ³æ¥½åœæ­¢
-void Sound::Stop()
+//‰¹ƒtƒ@ƒCƒ‹‚ğ•Â‚¶‚é.
+bool CSound::Close()
 {
-    PlaySoundW(nullptr, nullptr, 0);
+    if (m_bOpened == false) return true;
+    char cmd[512] = "";
+    sprintf_s(cmd, "close %s", m_sAlias);
+    if (mciSendStringA(cmd, nullptr, 0, nullptr) != 0) return false;
+    m_bOpened = false;
+    m_hWnd = nullptr;
+    m_sAlias[0] = '\0';
+    return true;
+}
+
+//‰¹‚ğÄ¶‚·‚é.
+bool CSound::Play(bool bNotify)
+{
+    if (m_bOpened == false) return false;
+    char cmd[512] = "";
+    if (bNotify == true) sprintf_s(cmd, "play %s notify", m_sAlias);
+    else sprintf_s(cmd, "play %s", m_sAlias);
+    return mciSendStringA(cmd, nullptr, 0, m_hWnd) == 0;
+}
+
+//’â~‚µ‚Ä‚¢‚éê‡‚¾‚¯Å‰‚©‚çÄ¶‚·‚é.
+//Update‚©‚ç’èŠú“I‚ÉŒÄ‚Ño‚·‚±‚Æ‚Åƒ‹[ƒv‚·‚é.
+bool CSound::PlayLoop()
+{
+    if (IsStopped() == true) {
+        if (SeekToStart() == false) return false;
+        return Play();
+    }
+    return false;
+}
+
+//‰¹‚ğ’â~‚·‚é.
+bool CSound::Stop()
+{
+    if (m_bOpened == false) return false;
+    char cmd[512] = "";
+    sprintf_s(cmd, "stop %s", m_sAlias);
+    return mciSendStringA(cmd, nullptr, 0, m_hWnd) == 0;
+}
+
+//‰¹‚Ìó‘Ô‚ğæ“¾‚·‚é. sStatus‚Í256•¶šˆÈã‚Ì”z—ñ‚ğ“n‚·.
+bool CSound::GetStatus(char* sStatus)
+{
+    if (m_bOpened == false || sStatus == nullptr) return false;
+    char cmd[512] = "";
+    sprintf_s(cmd, "status %s mode", m_sAlias);
+    return mciSendStringA(cmd, sStatus, STR_BUFFER_MAX, m_hWnd) == 0;
+}
+
+//’â~‚µ‚Ä‚¢‚é‚©Šm”F‚·‚é.
+bool CSound::IsStopped()
+{
+    char sStatus[STR_BUFFER_MAX] = "";
+    if (GetStatus(sStatus) == false) return false;
+    return strcmp(sStatus, "stopped") == 0;
+}
+
+//Ä¶ˆÊ’u‚ğæ“ª‚É–ß‚·.
+bool CSound::SeekToStart()
+{
+    if (m_bOpened == false) return false;
+    char cmd[512] = "";
+    sprintf_s(cmd, "seek %s to start", m_sAlias);
+    return mciSendStringA(cmd, nullptr, 0, m_hWnd) == 0;
+}
+
+//Œø‰Ê‰¹‚ğæ“ª‚©‚çÄ¶‚·‚é.
+bool CSound::PlaySE()
+{
+    if (m_bOpened == false) return false;
+    Stop();
+    if (SeekToStart() == false) return false;
+    return Play();
 }

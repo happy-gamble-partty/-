@@ -1,15 +1,33 @@
 #pragma once
+#include <Windows.h>
+#include <mmsystem.h>
+#pragma comment( lib, "winmm.lib" )
 
-
-
-class Sound
+//---------------------------------------
+// サウンドクラス.
+//---------------------------------------
+class CSound
 {
 public:
-    ~Sound();
+    static const int STR_BUFFER_MAX = 256;
 
-    //髻ｳ讌ｽ繧貞�咲函縺吶ｋ
-    bool Play(const wchar_t* filePath, bool loop);
+    CSound();
+    ~CSound();
+    CSound(const CSound&) = delete;
+    CSound& operator=(const CSound&) = delete;
 
-    //髻ｳ讌ｽ繧貞●豁｢縺吶ｋ
-    void Stop();
+    bool Open(const char* sFileName, const char* sAlias, HWND hWnd);
+    bool Close();
+    bool Play(bool bNotify = false);
+    bool PlayLoop();
+    bool PlaySE();
+    bool Stop();
+    bool GetStatus(char* sStatus);
+    bool IsStopped();
+    bool SeekToStart();
+
+private:
+    HWND m_hWnd;
+    char m_sAlias[STR_BUFFER_MAX];
+    bool m_bOpened;
 };
